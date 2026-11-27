@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Keuangan Keluarga Pro — miftah &amp; rani</title>
+<title>Keuangan Keluarga Pro — Miftah &amp; Rani</title>
 <style>
   :root {
     --bg: #eef2f6;
@@ -311,11 +311,11 @@
 <div class="auth-wrapper" id="authScreen">
   <div class="auth-card">
     <h1>Masuk Keuangan Keluarga</h1>
-    <p>Khusus akses miftah &amp; rani. Masukkan username dan password keluarga.</p>
+    <p>Khusus akses Miftah &amp; Rani. Masukkan username dan password keluarga.</p>
     <form class="auth-stack" onsubmit="handleLogin(event)">
       <div class="field">
         <label for="loginUser">Username</label>
-        <input type="text" id="loginUser" placeholder="contoh: miftah atau rani" autocomplete="username" required>
+        <input type="text" id="loginUser" placeholder="contoh: Miftah atau Rani" autocomplete="username" required>
       </div>
       <div class="field">
         <label for="loginPass">Password</label>
@@ -331,7 +331,7 @@
 <div class="container" id="mainApp">
   <div class="topbar">
     <div>
-      <h1>Keuangan Keluarga — miftah &amp; rani</h1>
+      <h1>Keuangan Keluarga — Miftah &amp; Rani</h1>
       <div class="status-line">
         <span class="dot" id="statusDot"></span>
         <span id="statusText">Menyiapkan koneksi...</span>
@@ -420,8 +420,8 @@
         <div class="field">
           <label for="txBy">Suami / Istri</label>
           <select id="txBy" required>
-            <option value="miftah (Suami)">miftah (Suami)</option>
-            <option value="rani (Istri)">rani (Istri)</option>
+            <option value="Miftah (Suami)">Miftah (Suami)</option>
+            <option value="Rani (Istri)">Rani (Istri)</option>
           </select>
         </div>
         <div class="field">
@@ -466,8 +466,8 @@
     <div class="list-toolbar">
       <select id="userFilter" onchange="renderAll()" style="max-width:210px;">
         <option value="all">Semua (Suami &amp; Istri)</option>
-        <option value="miftah (Suami)">miftah (Suami)</option>
-        <option value="rani (Istri)">rani (Istri)</option>
+        <option value="Miftah (Suami)">Miftah (Suami)</option>
+        <option value="Rani (Istri)">Rani (Istri)</option>
       </select>
       <select id="walletFilter" onchange="renderAll()" style="max-width:210px;">
         <option value="all">Semua Dompet</option>
@@ -491,16 +491,16 @@
  * ============================================================================
  * KONFIGURASI LOGIN USERNAME & PASSWORD (TANPA EMAIL)
  * Ganti password di bawah ini dengan password rahasia keluarga Anda!
- * Anda bisa membuat password berbeda untuk miftah dan rani, atau sama.
+ * Anda bisa membuat password berbeda untuk Miftah dan Rani, atau sama.
  * ============================================================================
  */
 const FAMILY_ACCOUNTS = {
-  "miftah": {
+  "Miftah": {
     displayName: "Miftah (Suami)",
     defaultRole: "Miftah (Suami)",
     passwordPlain: "KeluargaMN2026!"
   },
-  "rani": {
+  "Rani": {
     displayName: "Rani (Istri)",
     defaultRole: "Rani (Istri)",
     passwordPlain: "KeluargaMN2026!"
@@ -525,8 +525,8 @@ const FIREBASE_CONFIG = {
   appId: "1:871747387729:web:66e0a32960d59dc253d370"
 };
 
-const DB_PATH = "keuangan_keluarga_miftah_rani/transactions";
-const CYCLE_PATH = "keuangan_keluarga_miftah_rani/cycleStartDay";
+const DB_PATH = "keuangan_keluarga_Miftah_Rani/transactions";
+const CYCLE_PATH = "keuangan_keluarga_Miftah_Rani/cycleStartDay";
 const LOCAL_KEY = "keuangan_keluarga_pro_local_v1";
 const LOCAL_CYCLE_KEY = "keuangan_keluarga_cycle_day";
 const SESSION_KEY = "keuangan_keluarga_auth_v1";
@@ -774,7 +774,7 @@ function startEdit(id) {
   document.getElementById("txDate").value = item.date;
   document.getElementById("txType").value = item.type;
   document.getElementById("txWallet").value = item.wallet || "Bank Jago";
-  document.getElementById("txBy").value = item.by || "miftah (Suami)";
+  document.getElementById("txBy").value = item.by || "Miftah (Suami)";
   document.getElementById("txCategory").value = item.category;
   document.getElementById("txAmount").value = item.amount;
   document.getElementById("txNote").value = item.note || "";
