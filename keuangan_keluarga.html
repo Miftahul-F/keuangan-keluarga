@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keuangan Keluarga — Miftahul &amp; Nayundha</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --income: #15803d;
+    --income-bg: #dcfce7;
+    --expense: #b91c1c;
+    --expense-bg: #fee2e2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    line-height: 1.45;
+  }
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .topbar h1 { font-size: 18px; font-weight: 700; }
+  .status-line {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    flex-wrap: wrap;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    display: inline-block;
+  }
+  .dot.online { background: #16a34a; }
+  .dot.demo { background: #f59e0b; }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card .label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .card .amount { font-size: 21px; font-weight: 800; margin-top: 6px; }
+  .amount.inc { color: var(--income); }
+  .amount.exp { color: var(--expense); }
+  .amount.bal { color: var(--primary); }
+
+  .form-card h2, .list-card h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .list-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .list-header h2 { margin-bottom: 0; }
+  .period-range {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  input, select {
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    background: #fff;
+    color: var(--text);
+    width: 100%;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+  .form-actions {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  button {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #f8fafc; }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  button.primary:hover { background: #1d4ed8; }
+  button.del-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    background: var(--expense-bg);
+    color: var(--expense);
+    border-color: #fca5a5;
+  }
+  button.edit-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .tx-list { display: flex; flex-direction: column; gap: 8px; }
+  .tx-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+  }
+  .tx-main { display: flex; flex-direction: column; gap: 3px; }
+  .tx-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .badge.income { background: var(--income-bg); color: var(--income); }
+  .badge.expense { background: var(--expense-bg); color: var(--expense); }
+  .tx-meta { font-size: 12px; color: var(--muted); }
+  .tx-right { display: flex; align-items: center; gap: 8px; }
+  .tx-amount { font-weight: 800; font-size: 14.5px; }
+  .tx-amount.income { color: var(--income); }
+  .tx-amount.expense { color: var(--expense); }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 12px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <div>
+      <h1>Keuangan Keluarga — Miftahul &amp; Nayundha</h1>
+      <div class="status-line">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Menyiapkan koneksi...</span>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <label for="cycleStartDay" style="font-size:12.5px;font-weight:600;color:var(--muted);">Awal Bulan:</label>
+      <select id="cycleStartDay" onchange="onCycleChange()">
+        <option value="1">Tanggal 1</option>
+        <option value="26">Tanggal 26</option>
+      </select>
+      <label for="monthFilter" style="font-size:12.5px;font-weight:600;color:var(--muted);">Periode:</label>
+      <input type="month" id="monthFilter" onchange="renderAll()">
+      <select id="userFilter" onchange="renderAll()">
+        <option value="all">Semua (Miftahul &amp; Nayundha)</option>
+        <option value="Miftahul">Hanya Miftahul</option>
+        <option value="Nayundha">Hanya Nayundha</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="card">
+      <div class="label">Total Pemasukan</div>
+      <div class="amount inc" id="totalIncome">Rp 0</div>
+    </div>
+    <div class="card">
+      <div class="label">Total Pengeluaran</div>
+      <div class="amount exp" id="totalExpense">Rp 0</div>
+    </div>
+    <div class="card">
+      <div class="label">Selisih / Sisa Periode Ini</div>
+      <div class="amount bal" id="totalBalance">Rp 0</div>
+    </div>
+  </div>
+
+  <div class="card form-card">
+    <h2 id="formHeading">Tambah Catatan Transaksi</h2>
+    <form id="txForm" onsubmit="handleSubmit(event)">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="field">
+          <label for="txDate">Tanggal</label>
+          <input type="date" id="txDate" required>
+        </div>
+        <div class="field">
+          <label for="txType">Jenis</label>
+          <select id="txType" required>
+            <option value="expense">Pengeluaran</option>
+            <option value="income">Pemasukan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="txCategory">Kategori</label>
+          <select id="txCategory">
+            <option value="Kebutuhan Rumah">Kebutuhan Rumah</option>
+            <option value="Makan & Minum">Makan &amp; Minum</option>
+            <option value="Anak & Keluarga">Anak &amp; Keluarga</option>
+            <option value="Transportasi & Kendaraan">Transportasi &amp; Kendaraan</option>
+            <option value="Tagihan & Utilitas">Tagihan &amp; Utilitas</option>
+            <option value="Gaji / Penghasilan">Gaji / Penghasilan</option>
+            <option value="Tabungan & Investasi">Tabungan &amp; Investasi</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="txAmount">Nominal (Rp)</label>
+          <input type="number" id="txAmount" min="1" step="1" placeholder="contoh: 50000" required>
+        </div>
+        <div class="field">
+          <label for="txBy">Dicatat Oleh</label>
+          <select id="txBy">
+            <option value="Miftahul">Miftahul</option>
+            <option value="Nayundha">Nayundha</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="txNote">Keterangan</label>
+          <input type="text" id="txNote" placeholder="contoh: Belanja bulanan / Galon / Makan">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="cancelEditBtn" style="display:none;" onclick="resetForm()">Batal Edit</button>
+        <button type="submit" class="primary" id="submitBtn">Simpan Transaksi</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card list-card">
+    <div class="list-header">
+      <h2>Riwayat Transaksi</h2>
+      <span class="period-range" id="periodRangeLabel"></span>
+    </div>
+    <div class="tx-list" id="txList"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB6wBSY7nNlafEht6BWczm9GBqUwB-YOUY",
+  authDomain: "silsilah-bani-soewondo.firebaseapp.com",
+  databaseURL: "https://silsilah-bani-soewondo-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "silsilah-bani-soewondo",
+  storageBucket: "silsilah-bani-soewondo.firebasestorage.app",
+  messagingSenderId: "871747387729",
+  appId: "1:871747387729:web:66e0a32960d59dc253d370"
+};
+
+const DB_PATH = "keuangan_keluarga_miftahul_nayundha/transactions";
+const CYCLE_PATH = "keuangan_keluarga_miftahul_nayundha/cycleStartDay";
+const LOCAL_KEY = "keuangan_keluarga_local_v1";
+const LOCAL_CYCLE_KEY = "keuangan_keluarga_cycle_day";
+
+let transactions = [];
+let dbRef = null;
+let cycleRef = null;
+let isCloud = false;
+
+function formatRp(num) {
+  return "Rp " + Number(num || 0).toLocaleString("id-ID");
+}
+
+function setStatus(mode, text) {
+  document.getElementById("statusDot").className = "dot " + mode;
+  document.getElementById("statusText").textContent = text;
+}
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function formatYMD(dateObj) {
+  return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+}
+
+function formatIDDate(ymd) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// Menghitung tanggal mulai dan akhir untuk periode YYYY-MM berdasarkan awal bulan (1 atau 26)
+function getCycleRange(yearMonth, startDay) {
+  const [year, month] = yearMonth.split("-").map(Number);
+  if (Number(startDay) === 26) {
+    // Mulai tanggal 26 bulan sebelumnya s/d tanggal 25 bulan terpilih
+    const startDate = new Date(year, month - 2, 26);
+    const endDate = new Date(year, month - 1, 25);
+    return { start: formatYMD(startDate), end: formatYMD(endDate) };
+  }
+  // Default: tanggal 1 s/d akhir bulan terpilih
+  const startDate = new Date(year, month - 1, 1);
+  const endDate = new Date(year, month, 0);
+  return { start: formatYMD(startDate), end: formatYMD(endDate) };
+}
+
+// Menentukan label periode YYYY-MM yang memuat tanggal tertentu
+function getDefaultPeriodForDate(dateObj, startDay) {
+  let y = dateObj.getFullYear();
+  let m = dateObj.getMonth() + 1;
+  if (Number(startDay) === 26 && dateObj.getDate() >= 26) {
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  return `${y}-${pad2(m)}`;
+}
+
+function onCycleChange() {
+  const startDay = Number(document.getElementById("cycleStartDay").value);
+  localStorage.setItem(LOCAL_CYCLE_KEY, String(startDay));
+  if (isCloud && cycleRef) {
+    cycleRef.set(startDay);
+  }
+  renderAll();
+}
+
+function initDefaultDates() {
+  const now = new Date();
+  const savedDay = Number(localStorage.getItem(LOCAL_CYCLE_KEY)) || 1;
+  document.getElementById("cycleStartDay").value = savedDay === 26 ? "26" : "1";
+  document.getElementById("txDate").value = formatYMD(now);
+  document.getElementById("monthFilter").value = getDefaultPeriodForDate(now, savedDay);
+}
+
+function saveLocalFallback() {
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(transactions));
+}
+
+function persistAll() {
+  if (isCloud && dbRef) {
+    setStatus("online", "Menyimpan ke Cloud...");
+    dbRef.set(transactions)
+      .then(() => setStatus("online", "Terhubung ke Cloud • Sinkron di 2 HP"))
+      .catch((err) => setStatus("demo", "Gagal simpan Cloud: " + err.message));
+  } else {
+    saveLocalFallback();
+    renderAll();
+  }
+}
+
+function initStorage() {
+  if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("ISI_")) {
+    transactions = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+    setStatus("demo", "Mode lokal HP ini");
+    renderAll();
+    return;
+  }
+
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    const db = firebase.database();
+    dbRef = db.ref(DB_PATH);
+    cycleRef = db.ref(CYCLE_PATH);
+    isCloud = true;
+
+    cycleRef.on("value", (snap) => {
+      const val = snap.val();
+      if (val === 26 || val === 1 || val === "26" || val === "1") {
+        const dayStr = String(val);
+        document.getElementById("cycleStartDay").value = dayStr;
+        localStorage.setItem(LOCAL_CYCLE_KEY, dayStr);
+        renderAll();
+      }
+    });
+
+    dbRef.on("value", (snap) => {
+      const val = snap.val();
+      transactions = Array.isArray(val) ? val : (val ? Object.values(val) : []);
+      setStatus("online", "Terhubung ke Cloud • Sinkron di 2 HP");
+      renderAll();
+    }, (err) => {
+      setStatus("demo", "Error koneksi Cloud: " + err.message);
+    });
+  } catch (e) {
+    setStatus("demo", "Konfigurasi Firebase belum valid");
+    renderAll();
+  }
+}
+
+function handleSubmit(e) {
+  e.preventDefault();
+  const editId = document.getElementById("editId").value;
+  const item = {
+    id: editId || ("tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+    date: document.getElementById("txDate").value,
+    type: document.getElementById("txType").value,
+    category: document.getElementById("txCategory").value,
+    amount: Number(document.getElementById("txAmount").value),
+    by: document.getElementById("txBy").value,
+    note: document.getElementById("txNote").value.trim()
+  };
+
+  if (editId) {
+    transactions = transactions.map(t => t.id === editId ? item : t);
+  } else {
+    transactions.unshift(item);
+  }
+
+  resetForm();
+  persistAll();
+}
+
+function startEdit(id) {
+  const item = transactions.find(t => t.id === id);
+  if (!item) return;
+  document.getElementById("editId").value = item.id;
+  document.getElementById("txDate").value = item.date;
+  document.getElementById("txType").value = item.type;
+  document.getElementById("txCategory").value = item.category;
+  document.getElementById("txAmount").value = item.amount;
+  document.getElementById("txBy").value = item.by || "Miftahul";
+  document.getElementById("txNote").value = item.note || "";
+  document.getElementById("formHeading").textContent = "Edit Catatan Transaksi";
+  document.getElementById("submitBtn").textContent = "Update Transaksi";
+  document.getElementById("cancelEditBtn").style.display = "inline-block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteTx(id) {
+  if (!confirm("Hapus transaksi ini?")) return;
+  transactions = transactions.filter(t => t.id !== id);
+  persistAll();
+}
+
+function resetForm() {
+  document.getElementById("editId").value = "";
+  document.getElementById("txAmount").value = "";
+  document.getElementById("txNote").value = "";
+  document.getElementById("formHeading").textContent = "Tambah Catatan Transaksi";
+  document.getElementById("submitBtn").textContent = "Simpan Transaksi";
+  document.getElementById("cancelEditBtn").style.display = "none";
+}
+
+function renderAll() {
+  const startDay = Number(document.getElementById("cycleStartDay").value) || 1;
+  const monthVal = document.getElementById("monthFilter").value;
+  const userVal = document.getElementById("userFilter").value;
+
+  let range = null;
+  if (monthVal) {
+    range = getCycleRange(monthVal, startDay);
+    document.getElementById("periodRangeLabel").textContent =
+      `Rentang: ${formatIDDate(range.start)} – ${formatIDDate(range.end)} (Mulai Tgl ${startDay})`;
+  } else {
+    document.getElementById("periodRangeLabel").textContent = "Semua periode";
+  }
+
+  const filtered = transactions
+    .filter(t => {
+      const matchPeriod = !range || (t.date && t.date >= range.start && t.date <= range.end);
+      const matchUser = userVal === "all" || t.by === userVal;
+      return matchPeriod && matchUser;
+    })
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  let income = 0;
+  let expense = 0;
+  filtered.forEach(t => {
+    if (t.type === "income") income += Number(t.amount || 0);
+    else expense += Number(t.amount || 0);
+  });
+
+  document.getElementById("totalIncome").textContent = formatRp(income);
+  document.getElementById("totalExpense").textContent = formatRp(expense);
+  document.getElementById("totalBalance").textContent = formatRp(income - expense);
+
+  const listEl = document.getElementById("txList");
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">Belum ada transaksi pada periode atau filter yang dipilih.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(t => `
+    <div class="tx-item">
+      <div class="tx-main">
+        <div class="tx-title">
+          <span class="badge ${t.type}">${t.type === "income" ? "Pemasukan" : "Pengeluaran"}</span>
+          <span>${t.category}</span>
+          ${t.note ? `<span style="font-weight:500;color:#334155;">— ${t.note}</span>` : ""}
+        </div>
+        <div class="tx-meta">${t.date} • Oleh: <strong>${t.by || "-"}</strong></div>
+      </div>
+      <div class="tx-right">
+        <span class="tx-amount ${t.type}">${t.type === "income" ? "+" : "-"} ${formatRp(t.amount)}</span>
+        <button class="edit-btn" onclick="startEdit('${t.id}')">Edit</button>
+        <button class="del-btn" onclick="deleteTx('${t.id}')">Hapus</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+initDefaultDates();
+initStorage();
+</script>
+</body>
+</html>
