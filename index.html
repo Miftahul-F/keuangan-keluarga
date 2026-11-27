@@ -34,7 +34,6 @@
     line-height: 1.45;
   }
 
-  /* Login Gate */
   .auth-wrapper {
     min-height: 85vh;
     display: flex;
@@ -67,7 +66,6 @@
   }
   .auth-error.show { display: block; }
 
-  /* Main App */
   .container {
     max-width: 1140px;
     margin: 0 auto;
@@ -167,6 +165,71 @@
   .wallet-bal { font-size: 16px; font-weight: 800; margin-top: 4px; color: var(--text); }
   .wallet-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
+  /* Budget & Alert Grid */
+  .budget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .budget-item {
+    background: var(--surface-2);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .budget-item.alert-warn {
+    border-color: #eab308;
+    background: #fefce8;
+  }
+  .budget-item.alert-over {
+    border-color: #ef4444;
+    background: #fef2f2;
+  }
+  .budget-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .budget-tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .tag-ok { background: var(--income-bg); color: var(--income); }
+  .tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .tag-over { background: var(--expense-bg); color: var(--expense); }
+  .tag-unset { background: #e2e8f0; color: #475569; }
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #16a34a;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  .progress-fill.warn { background: #eab308; }
+  .progress-fill.over { background: #dc2626; }
+  .budget-numbers {
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
   .undo-bar {
     background: var(--warn-bg);
     border: 1px solid var(--warn-border);
@@ -183,15 +246,59 @@
   }
   .undo-bar.show { display: flex; }
 
-  .pwd-panel {
+  .panel-box {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 14px;
-    margin-bottom: 14px;
     display: none;
   }
-  .pwd-panel.show { display: block; }
+  .panel-box.show { display: block; }
+
+  .manage-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .manage-col {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .manage-col h3 {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .add-inline {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  .tag-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-size: 12.5px;
+  }
+  .tag-meta-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .tag-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
   .form-card h2 { margin-bottom: 12px; }
   .form-grid {
@@ -311,6 +418,27 @@
   .tx-amount.expense { color: var(--expense); }
   .tx-amount.transfer { color: var(--transfer); }
 
+  .audit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .audit-row {
+    font-size: 12px;
+    color: #334155;
+    background: var(--surface-2);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .audit-time { color: var(--muted); font-size: 11.5px; }
+
   .empty-state {
     text-align: center;
     padding: 28px 12px;
@@ -321,11 +449,10 @@
 </head>
 <body>
 
-<!-- LAYAR LOGIN USERNAME & PASSWORD (DISIMPAN DI FIREBASE) -->
 <div class="auth-wrapper" id="authScreen">
   <div class="auth-card">
     <h1>Masuk Keuangan Keluarga</h1>
-    <p>Khusus akses Miftahul &amp; Nayundha. Username dan password tersinkron di Firebase.</p>
+    <p>Khusus akses Miftahul &amp; Nayundha. Dilindungi pembatasan percobaan login.</p>
     <div class="auth-status" id="authCloudStatus">Menghubungkan ke database akun...</div>
     <form class="auth-stack" onsubmit="handleLogin(event)">
       <div class="field">
@@ -337,12 +464,11 @@
         <input type="password" id="loginPass" placeholder="Masukkan password" autocomplete="current-password" required>
       </div>
       <div class="auth-error" id="authError">Username atau password salah.</div>
-      <button type="submit" class="primary">Masuk ke Aplikasi</button>
+      <button type="submit" class="primary" id="loginSubmitBtn">Masuk ke Aplikasi</button>
     </form>
   </div>
 </div>
 
-<!-- APLIKASI UTAMA -->
 <div class="container" id="mainApp">
   <div class="topbar">
     <div>
@@ -361,14 +487,44 @@
       </select>
       <label for="monthFilter" style="font-size:12.5px;font-weight:600;color:var(--muted);">Periode:</label>
       <input type="month" id="monthFilter" onchange="renderAll()">
+      <button type="button" class="small-btn" onclick="toggleManagePanel()">Dompet, Kategori &amp; Budget</button>
       <button type="button" class="small-btn" onclick="exportCSV()">Export CSV</button>
       <button type="button" class="small-btn" onclick="togglePwdPanel()">Ganti Password</button>
+      <button type="button" class="small-btn" onclick="lockScreen()">Kunci Layar</button>
       <button type="button" class="small-btn" onclick="handleLogout()">Keluar</button>
     </div>
   </div>
 
-  <!-- PANEL GANTI PASSWORD (TERSIMPAN KE FIREBASE) -->
-  <div class="pwd-panel" id="pwdPanel">
+  <!-- PANEL KELOLA DOMPET, KATEGORI & TARGET ANGGARAN -->
+  <div class="panel-box" id="managePanel">
+    <div class="section-title-row" style="margin-bottom:10px;">
+      <h2>Kelola Dompet, Kategori &amp; Target Anggaran per Kategori</h2>
+      <button type="button" class="small-btn" onclick="toggleManagePanel()">Tutup</button>
+    </div>
+    <div class="manage-cols">
+      <div class="manage-col">
+        <h3>Daftar Dompet</h3>
+        <form class="add-inline" onsubmit="addWalletItem(event)">
+          <input type="text" id="newWalletName" placeholder="Nama dompet baru, misal: SeaBank" required>
+          <button type="submit" class="primary small-btn">Tambah</button>
+        </form>
+        <div class="tag-list" id="manageWalletList"></div>
+      </div>
+
+      <div class="manage-col">
+        <h3>Daftar Kategori &amp; Target Anggaran / Periode</h3>
+        <form class="add-inline" onsubmit="addCategoryItem(event)">
+          <input type="text" id="newCategoryName" placeholder="Kategori baru, misal: Kesehatan" required>
+          <input type="number" id="newCategoryBudget" min="0" step="1000" placeholder="Budget Rp (opsional)" style="max-width:150px;">
+          <button type="submit" class="primary small-btn">Tambah</button>
+        </form>
+        <div class="tag-list" id="manageCategoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL GANTI PASSWORD -->
+  <div class="panel-box" id="pwdPanel">
     <div class="section-title-row" style="margin-bottom:8px;">
       <h2>Ubah Password Akun di Firebase</h2>
       <button type="button" class="small-btn" onclick="togglePwdPanel()">Tutup</button>
@@ -425,6 +581,15 @@
     <div class="wallet-grid" id="walletGrid"></div>
   </div>
 
+  <!-- TARGET ANGGARAN & PERINGATAN PER KATEGORI -->
+  <div class="card">
+    <div class="section-title-row">
+      <h2>Target Anggaran &amp; Peringatan Pengeluaran per Kategori</h2>
+      <span class="period-range" id="budgetAlertSummary">Atur batas anggaran di menu "Dompet, Kategori &amp; Budget"</span>
+    </div>
+    <div class="budget-grid" id="budgetGrid"></div>
+  </div>
+
   <!-- BANNER UNDO -->
   <div class="undo-bar" id="undoBanner">
     <span id="undoMessage">Perubahan tercatat.</span>
@@ -450,38 +615,18 @@
           </select>
         </div>
 
-        <!-- Kolom Dompet Normal (Pemasukan / Pengeluaran) -->
         <div class="field" id="singleWalletField">
           <label for="txWallet">Dompet / Akun</label>
-          <select id="txWallet">
-            <option value="Bank Jago">Bank Jago</option>
-            <option value="BNI">BNI</option>
-            <option value="GoPay / E-Wallet">GoPay / E-Wallet</option>
-            <option value="Kas / Tunai">Kas / Tunai</option>
-            <option value="Tabungan / Investasi">Tabungan / Investasi</option>
-          </select>
+          <select id="txWallet"></select>
         </div>
 
-        <!-- Kolom Mutasi (Dari Dompet -> Ke Dompet) -->
         <div class="field" id="fromWalletField" style="display:none;">
           <label for="txFromWallet">Dari Dompet</label>
-          <select id="txFromWallet">
-            <option value="Bank Jago">Bank Jago</option>
-            <option value="BNI">BNI</option>
-            <option value="GoPay / E-Wallet">GoPay / E-Wallet</option>
-            <option value="Kas / Tunai">Kas / Tunai</option>
-            <option value="Tabungan / Investasi">Tabungan / Investasi</option>
-          </select>
+          <select id="txFromWallet"></select>
         </div>
         <div class="field" id="toWalletField" style="display:none;">
           <label for="txToWallet">Ke Dompet</label>
-          <select id="txToWallet">
-            <option value="Kas / Tunai">Kas / Tunai</option>
-            <option value="Bank Jago">Bank Jago</option>
-            <option value="BNI">BNI</option>
-            <option value="GoPay / E-Wallet">GoPay / E-Wallet</option>
-            <option value="Tabungan / Investasi">Tabungan / Investasi</option>
-          </select>
+          <select id="txToWallet"></select>
         </div>
 
         <div class="field">
@@ -493,16 +638,7 @@
         </div>
         <div class="field" id="categoryField">
           <label for="txCategory">Kategori</label>
-          <select id="txCategory">
-            <option value="Kebutuhan Rumah">Kebutuhan Rumah</option>
-            <option value="Makan & Minum">Makan &amp; Minum</option>
-            <option value="Anak & Keluarga">Anak &amp; Keluarga</option>
-            <option value="Transportasi & Kendaraan">Transportasi &amp; Kendaraan</option>
-            <option value="Tagihan & Utilitas">Tagihan &amp; Utilitas</option>
-            <option value="Gaji / Penghasilan">Gaji / Penghasilan</option>
-            <option value="Tabungan & Investasi">Tabungan &amp; Investasi</option>
-            <option value="Lainnya">Lainnya</option>
-          </select>
+          <select id="txCategory"></select>
         </div>
         <div class="field">
           <label for="txAmount">Nominal (Rp)</label>
@@ -542,18 +678,21 @@
         <option value="Miftahul (Suami)">Miftahul (Suami)</option>
         <option value="Nayundha (Istri)">Nayundha (Istri)</option>
       </select>
-      <select id="walletFilter" onchange="renderAll()" style="max-width:205px;">
-        <option value="all">Semua Dompet</option>
-        <option value="Bank Jago">Bank Jago</option>
-        <option value="BNI">BNI</option>
-        <option value="GoPay / E-Wallet">GoPay / E-Wallet</option>
-        <option value="Kas / Tunai">Kas / Tunai</option>
-        <option value="Tabungan / Investasi">Tabungan / Investasi</option>
-      </select>
-      <input type="text" id="searchFilter" oninput="renderAll()" placeholder="Cari keterangan / dompet..." style="max-width:220px;">
+      <select id="walletFilter" onchange="renderAll()" style="max-width:205px;"></select>
+      <select id="categoryFilter" onchange="renderAll()" style="max-width:205px;"></select>
+      <input type="text" id="searchFilter" oninput="renderAll()" placeholder="Cari keterangan / dompet..." style="max-width:210px;">
     </div>
 
     <div class="tx-list" id="txList"></div>
+  </div>
+
+  <!-- JEJAK WAKTU & LOG AKTIVITAS (AUDIT TRAIL) -->
+  <div class="card">
+    <div class="section-title-row">
+      <h2>Jejak Aktivitas (Audit Trail)</h2>
+      <span class="period-range">Mencatat waktu &amp; pelaku perubahan data</span>
+    </div>
+    <div class="audit-list" id="auditList"></div>
   </div>
 </div>
 
@@ -573,12 +712,23 @@ const DEFAULT_ACCOUNTS = {
   }
 };
 
-const WALLETS = [
+const DEFAULT_WALLETS = [
   "Bank Jago",
   "BNI",
   "GoPay / E-Wallet",
   "Kas / Tunai",
   "Tabungan / Investasi"
+];
+
+const DEFAULT_CATEGORIES = [
+  "Kebutuhan Rumah",
+  "Makan & Minum",
+  "Anak & Keluarga",
+  "Transportasi & Kendaraan",
+  "Tagihan & Utilitas",
+  "Gaji / Penghasilan",
+  "Tabungan & Investasi",
+  "Lainnya"
 ];
 
 const FIREBASE_CONFIG = {
@@ -595,21 +745,40 @@ const ROOT_PATH = "keuangan_keluarga_miftahul_nayundha";
 const DB_PATH = `${ROOT_PATH}/transactions`;
 const CYCLE_PATH = `${ROOT_PATH}/cycleStartDay`;
 const ACCOUNTS_PATH = `${ROOT_PATH}/accounts`;
+const WALLETS_PATH = `${ROOT_PATH}/wallets`;
+const CATEGORIES_PATH = `${ROOT_PATH}/categories`;
+const BUDGETS_PATH = `${ROOT_PATH}/budgets`;
+const AUDIT_PATH = `${ROOT_PATH}/auditLogs`;
 
-const LOCAL_KEY = "keuangan_keluarga_pro_local_v2";
+const LOCAL_KEY = "keuangan_keluarga_pro_local_v4";
 const LOCAL_CYCLE_KEY = "keuangan_keluarga_cycle_day";
 const LOCAL_ACCOUNTS_KEY = "keuangan_keluarga_accounts_v1";
+const LOCAL_WALLETS_KEY = "keuangan_keluarga_wallets_v1";
+const LOCAL_CATEGORIES_KEY = "keuangan_keluarga_categories_v1";
+const LOCAL_BUDGETS_KEY = "keuangan_keluarga_budgets_v1";
+const LOCAL_AUDIT_KEY = "keuangan_keluarga_audit_v1";
 const SESSION_KEY = "keuangan_keluarga_auth_v2";
+const BRUTE_KEY = "keuangan_keluarga_login_guard_v1";
 
 let accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+let wallets = [...DEFAULT_WALLETS];
+let categories = [...DEFAULT_CATEGORIES];
+let budgets = {};
 let transactions = [];
+let auditLogs = [];
 let undoStack = [];
+
 let db = null;
 let dbRef = null;
 let cycleRef = null;
 let accountsRef = null;
+let walletsRef = null;
+let categoriesRef = null;
+let budgetsRef = null;
+let auditRef = null;
 let isCloud = false;
 let currentSession = null;
+let guardTimer = null;
 
 function formatRp(num) {
   return "Rp " + Number(num || 0).toLocaleString("id-ID");
@@ -628,11 +797,36 @@ function formatYMD(dateObj) {
   return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
 }
 
+function formatTimestampID(isoOrMs) {
+  if (!isoOrMs) return "-";
+  const dt = new Date(isoOrMs);
+  if (isNaN(dt.getTime())) return String(isoOrMs);
+  return dt.toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
 function formatIDDate(ymd) {
   if (!ymd) return "-";
   const [y, m, d] = ymd.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
   return dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function escapeJsArg(str) {
+  return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
 function ensureFirebaseInitialized() {
@@ -642,6 +836,314 @@ function ensureFirebaseInitialized() {
   }
   db = firebase.database();
   return true;
+}
+
+function normalizeList(val, fallback) {
+  if (!val) return [...fallback];
+  const arr = Array.isArray(val) ? val : Object.values(val);
+  const cleaned = arr.map(x => String(x || "").trim()).filter(Boolean);
+  return cleaned.length > 0 ? [...new Set(cleaned)] : [...fallback];
+}
+
+// ---------- KEAMANAN LOGIN (BRUTE-FORCE GUARD & KUNCI LAYAR) ----------
+function getBruteState() {
+  try {
+    return JSON.parse(localStorage.getItem(BRUTE_KEY) || '{"fails":0,"lockUntil":0}');
+  } catch (_) {
+    return { fails: 0, lockUntil: 0 };
+  }
+}
+
+function saveBruteState(st) {
+  localStorage.setItem(BRUTE_KEY, JSON.stringify(st));
+}
+
+function checkLoginLockUI() {
+  const st = getBruteState();
+  const now = Date.now();
+  const errEl = document.getElementById("authError");
+  const btn = document.getElementById("loginSubmitBtn");
+
+  if (guardTimer) {
+    clearInterval(guardTimer);
+    guardTimer = null;
+  }
+
+  if (st.lockUntil && now < st.lockUntil) {
+    btn.disabled = true;
+    errEl.classList.add("show");
+    const updateCountdown = () => {
+      const remSec = Math.ceil((st.lockUntil - Date.now()) / 1000);
+      if (remSec <= 0) {
+        btn.disabled = false;
+        errEl.classList.remove("show");
+        saveBruteState({ fails: 0, lockUntil: 0 });
+        if (guardTimer) clearInterval(guardTimer);
+      } else {
+        errEl.textContent = `Terlalu banyak percobaan gagal. Coba lagi dalam ${remSec} detik.`;
+      }
+    };
+    updateCountdown();
+    guardTimer = setInterval(updateCountdown, 1000);
+    return true;
+  }
+
+  btn.disabled = false;
+  return false;
+}
+
+function lockScreen() {
+  currentSession = null;
+  document.getElementById("mainApp").classList.remove("active");
+  document.getElementById("authScreen").style.display = "flex";
+  document.getElementById("loginPass").value = "";
+  checkLoginLockUI();
+}
+
+function handleLogout() {
+  localStorage.removeItem(SESSION_KEY);
+  lockScreen();
+}
+
+// ---------- AUDIT TRAIL ----------
+function appendAuditLog(actionText) {
+  const actor = (currentSession && currentSession.displayName) || "Keluarga";
+  const entry = {
+    id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    at: new Date().toISOString(),
+    actor,
+    text: actionText
+  };
+  auditLogs.unshift(entry);
+  if (auditLogs.length > 60) auditLogs = auditLogs.slice(0, 60);
+  localStorage.setItem(LOCAL_AUDIT_KEY, JSON.stringify(auditLogs));
+  renderAuditLogs();
+  if (isCloud && auditRef) {
+    auditRef.set(auditLogs).catch(() => {});
+  }
+}
+
+function renderAuditLogs() {
+  const el = document.getElementById("auditList");
+  if (!el) return;
+  if (!auditLogs || auditLogs.length === 0) {
+    el.innerHTML = '<div class="empty-state">Belum ada log aktivitas tercatat.</div>';
+    return;
+  }
+  el.innerHTML = auditLogs.slice(0, 25).map(a => `
+    <div class="audit-row">
+      <span><strong>${escapeHtml(a.actor || "-")}</strong> — ${escapeHtml(a.text || "")}</span>
+      <span class="audit-time">${formatTimestampID(a.at)}</span>
+    </div>
+  `).join("");
+}
+
+// ---------- DROPDOWN, DOMPET, KATEGORI & BUDGET ----------
+function syncSelectOptions() {
+  const txWalletSel = document.getElementById("txWallet");
+  const fromWalletSel = document.getElementById("txFromWallet");
+  const toWalletSel = document.getElementById("txToWallet");
+  const walletFilterSel = document.getElementById("walletFilter");
+  const txCategorySel = document.getElementById("txCategory");
+  const categoryFilterSel = document.getElementById("categoryFilter");
+
+  const prevTxWallet = txWalletSel.value;
+  const prevFromWallet = fromWalletSel.value;
+  const prevToWallet = toWalletSel.value;
+  const prevWalletFilter = walletFilterSel.value || "all";
+  const prevTxCategory = txCategorySel.value;
+  const prevCategoryFilter = categoryFilterSel.value || "all";
+
+  const wOptions = wallets.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join("");
+  txWalletSel.innerHTML = wOptions;
+  fromWalletSel.innerHTML = wOptions;
+  toWalletSel.innerHTML = wOptions;
+  walletFilterSel.innerHTML = `<option value="all">Semua Dompet</option>` + wOptions;
+
+  if (wallets.includes(prevTxWallet)) txWalletSel.value = prevTxWallet;
+  if (wallets.includes(prevFromWallet)) fromWalletSel.value = prevFromWallet;
+  if (wallets.includes(prevToWallet)) toWalletSel.value = prevToWallet;
+  else if (wallets.length > 1) toWalletSel.selectedIndex = 1;
+  walletFilterSel.value = (prevWalletFilter === "all" || wallets.includes(prevWalletFilter)) ? prevWalletFilter : "all";
+
+  const cOptions = categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  txCategorySel.innerHTML = cOptions;
+  categoryFilterSel.innerHTML = `<option value="all">Semua Kategori</option>` + cOptions;
+
+  if (categories.includes(prevTxCategory)) txCategorySel.value = prevTxCategory;
+  categoryFilterSel.value = (prevCategoryFilter === "all" || categories.includes(prevCategoryFilter)) ? prevCategoryFilter : "all";
+
+  renderManageLists();
+}
+
+function renderManageLists() {
+  const wList = document.getElementById("manageWalletList");
+  const cList = document.getElementById("manageCategoryList");
+  if (!wList || !cList) return;
+
+  wList.innerHTML = wallets.map((w, idx) => `
+    <div class="tag-row">
+      <span><strong>${escapeHtml(w)}</strong></span>
+      <div class="tag-actions">
+        <button type="button" class="edit-btn" onclick="editWalletItem(${idx})">Edit</button>
+        <button type="button" class="del-btn" onclick="deleteWalletItem(${idx})">Hapus</button>
+      </div>
+    </div>
+  `).join("");
+
+  cList.innerHTML = categories.map((c, idx) => {
+    const bVal = Number(budgets[c] || 0);
+    return `
+      <div class="tag-row">
+        <div>
+          <div><strong>${escapeHtml(c)}</strong></div>
+          <div class="tag-meta-sub">Budget: ${bVal > 0 ? formatRp(bVal) : "Belum diatur"}</div>
+        </div>
+        <div class="tag-actions">
+          <button type="button" class="edit-btn" onclick="editCategoryBudget(${idx})">Budget</button>
+          <button type="button" class="edit-btn" onclick="editCategoryItem(${idx})">Rename</button>
+          <button type="button" class="del-btn" onclick="deleteCategoryItem(${idx})">Hapus</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function saveWalletsList() {
+  localStorage.setItem(LOCAL_WALLETS_KEY, JSON.stringify(wallets));
+  syncSelectOptions();
+  renderAll();
+  if (isCloud && walletsRef) {
+    walletsRef.set(wallets).catch(err => alert("Gagal simpan dompet ke Cloud: " + err.message));
+  }
+}
+
+function saveCategoriesAndBudgets() {
+  localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(categories));
+  localStorage.setItem(LOCAL_BUDGETS_KEY, JSON.stringify(budgets));
+  syncSelectOptions();
+  renderAll();
+  if (isCloud && categoriesRef) {
+    categoriesRef.set(categories).catch(err => alert("Gagal simpan kategori ke Cloud: " + err.message));
+  }
+  if (isCloud && budgetsRef) {
+    budgetsRef.set(budgets).catch(err => alert("Gagal simpan budget ke Cloud: " + err.message));
+  }
+}
+
+function addWalletItem(e) {
+  e.preventDefault();
+  const inp = document.getElementById("newWalletName");
+  const val = inp.value.trim();
+  if (!val) return;
+  if (wallets.some(x => x.toLowerCase() === val.toLowerCase())) {
+    alert("Nama dompet sudah ada.");
+    return;
+  }
+  wallets.push(val);
+  inp.value = "";
+  appendAuditLog(`Menambah dompet "${val}"`);
+  saveWalletsList();
+}
+
+function editWalletItem(idx) {
+  const current = wallets[idx];
+  const next = prompt("Ubah nama dompet:", current);
+  if (next === null) return;
+  const trimmed = next.trim();
+  if (!trimmed || trimmed === current) return;
+  if (wallets.some((x, i) => i !== idx && x.toLowerCase() === trimmed.toLowerCase())) {
+    alert("Nama dompet tersebut sudah dipakai.");
+    return;
+  }
+  wallets[idx] = trimmed;
+  appendAuditLog(`Mengubah nama dompet "${current}" menjadi "${trimmed}"`);
+  saveWalletsList();
+}
+
+function deleteWalletItem(idx) {
+  if (wallets.length <= 1) {
+    alert("Minimal harus ada 1 dompet.");
+    return;
+  }
+  const target = wallets[idx];
+  if (!confirm(`Hapus dompet "${target}" dari daftar pilihan? Riwayat transaksi lama tetap aman.`)) return;
+  wallets.splice(idx, 1);
+  appendAuditLog(`Menghapus dompet "${target}" dari daftar pilihan`);
+  saveWalletsList();
+}
+
+function addCategoryItem(e) {
+  e.preventDefault();
+  const inp = document.getElementById("newCategoryName");
+  const bInp = document.getElementById("newCategoryBudget");
+  const val = inp.value.trim();
+  const bAmt = Math.max(0, Number(bInp.value || 0));
+  if (!val) return;
+  if (categories.some(x => x.toLowerCase() === val.toLowerCase())) {
+    alert("Nama kategori sudah ada.");
+    return;
+  }
+  categories.push(val);
+  if (bAmt > 0) budgets[val] = bAmt;
+  inp.value = "";
+  bInp.value = "";
+  appendAuditLog(`Menambah kategori "${val}"${bAmt > 0 ? ` (budget ${formatRp(bAmt)})` : ""}`);
+  saveCategoriesAndBudgets();
+}
+
+function editCategoryBudget(idx) {
+  const catName = categories[idx];
+  const current = Number(budgets[catName] || 0);
+  const nextStr = prompt(`Atur target anggaran per periode untuk "${catName}" (Rp, isi 0 untuk tanpa batas):`, String(current));
+  if (nextStr === null) return;
+  const parsed = Number(nextStr.replace(/[^0-9]/g, ""));
+  if (isNaN(parsed) || parsed < 0) return;
+  budgets[catName] = parsed;
+  appendAuditLog(`Mengatur budget kategori "${catName}" menjadi ${parsed > 0 ? formatRp(parsed) : "Tanpa batas"}`);
+  saveCategoriesAndBudgets();
+}
+
+function editCategoryItem(idx) {
+  const current = categories[idx];
+  const next = prompt("Ubah nama kategori:", current);
+  if (next === null) return;
+  const trimmed = next.trim();
+  if (!trimmed || trimmed === current) return;
+  if (categories.some((x, i) => i !== idx && x.toLowerCase() === trimmed.toLowerCase())) {
+    alert("Nama kategori tersebut sudah dipakai.");
+    return;
+  }
+  if (budgets[current] !== undefined) {
+    budgets[trimmed] = budgets[current];
+    delete budgets[current];
+  }
+  categories[idx] = trimmed;
+  appendAuditLog(`Mengubah nama kategori "${current}" menjadi "${trimmed}"`);
+  saveCategoriesAndBudgets();
+}
+
+function deleteCategoryItem(idx) {
+  if (categories.length <= 1) {
+    alert("Minimal harus ada 1 kategori.");
+    return;
+  }
+  const target = categories[idx];
+  if (!confirm(`Hapus kategori "${target}" dari daftar pilihan? Riwayat transaksi lama tetap aman.`)) return;
+  categories.splice(idx, 1);
+  appendAuditLog(`Menghapus kategori "${target}" dari daftar pilihan`);
+  saveCategoriesAndBudgets();
+}
+
+function toggleManagePanel() {
+  document.getElementById("pwdPanel").classList.remove("show");
+  document.getElementById("managePanel").classList.toggle("show");
+  renderManageLists();
+}
+
+function togglePwdPanel() {
+  document.getElementById("managePanel").classList.remove("show");
+  document.getElementById("pwdPanel").classList.toggle("show");
 }
 
 // ---------- ACCOUNTS IN FIREBASE ----------
@@ -664,7 +1166,6 @@ function initAccountsListener() {
       localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
       document.getElementById("authCloudStatus").textContent = "Akun tersinkron dari Firebase Realtime Database.";
     } else {
-      // Inisialisasi akun awal ke Firebase bila node accounts belum ada
       accountsRef.set(DEFAULT_ACCOUNTS)
         .then(() => {
           document.getElementById("authCloudStatus").textContent = "Akun awal dibuat di Firebase (default password: 1234).";
@@ -676,10 +1177,6 @@ function initAccountsListener() {
   }, (err) => {
     document.getElementById("authCloudStatus").textContent = "Gagal memuat akun cloud: " + err.message;
   });
-}
-
-function togglePwdPanel() {
-  document.getElementById("pwdPanel").classList.toggle("show");
 }
 
 function handleChangePassword(e) {
@@ -694,18 +1191,19 @@ function handleChangePassword(e) {
   };
   localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
 
-  if (isCloud && accountsRef) {
-    accountsRef.child(targetKey).update({ password: newPwd })
-      .then(() => {
-        document.getElementById("newPwdInput").value = "";
-        document.getElementById("pwdPanel").classList.remove("show");
-        alert(`Password untuk "${targetKey}" berhasil diperbarui di Firebase.`);
-      })
-      .catch((err) => alert("Gagal update password ke Firebase: " + err.message));
-  } else {
+  const finishPwd = () => {
     document.getElementById("newPwdInput").value = "";
     document.getElementById("pwdPanel").classList.remove("show");
-    alert(`Password untuk "${targetKey}" diperbarui secara lokal.`);
+    appendAuditLog(`Memperbarui password akun "${targetKey}"`);
+    alert(`Password untuk "${targetKey}" berhasil diperbarui.`);
+  };
+
+  if (isCloud && accountsRef) {
+    accountsRef.child(targetKey).update({ password: newPwd })
+      .then(finishPwd)
+      .catch((err) => alert("Gagal update password ke Firebase: " + err.message));
+  } else {
+    finishPwd();
   }
 }
 
@@ -718,6 +1216,20 @@ function showMainApp(sessionData) {
   if (sessionData.defaultRole) {
     document.getElementById("txBy").value = sessionData.defaultRole;
   }
+
+  try {
+    const lw = JSON.parse(localStorage.getItem(LOCAL_WALLETS_KEY) || "null");
+    if (Array.isArray(lw) && lw.length) wallets = normalizeList(lw, DEFAULT_WALLETS);
+    const lc = JSON.parse(localStorage.getItem(LOCAL_CATEGORIES_KEY) || "null");
+    if (Array.isArray(lc) && lc.length) categories = normalizeList(lc, DEFAULT_CATEGORIES);
+    const lb = JSON.parse(localStorage.getItem(LOCAL_BUDGETS_KEY) || "null");
+    if (lb && typeof lb === "object") budgets = lb;
+    const la = JSON.parse(localStorage.getItem(LOCAL_AUDIT_KEY) || "null");
+    if (Array.isArray(la)) auditLogs = la;
+  } catch (_) {}
+
+  syncSelectOptions();
+  renderAuditLogs();
   initDefaultDates();
   onTypeChange();
   initStorage();
@@ -725,16 +1237,28 @@ function showMainApp(sessionData) {
 
 function handleLogin(e) {
   e.preventDefault();
+  if (checkLoginLockUI()) return;
+
   const u = document.getElementById("loginUser").value.trim().toLowerCase();
   const p = document.getElementById("loginPass").value;
   const errEl = document.getElementById("authError");
 
   const acc = accounts[u];
   if (!acc || String(acc.password) !== p) {
-    errEl.classList.add("show");
+    const st = getBruteState();
+    const nextFails = (st.fails || 0) + 1;
+    if (nextFails >= 5) {
+      saveBruteState({ fails: nextFails, lockUntil: Date.now() + 60000 });
+      checkLoginLockUI();
+    } else {
+      saveBruteState({ fails: nextFails, lockUntil: 0 });
+      errEl.textContent = `Username atau password salah (percobaan gagal ${nextFails}/5).`;
+      errEl.classList.add("show");
+    }
     return;
   }
 
+  saveBruteState({ fails: 0, lockUntil: 0 });
   errEl.classList.remove("show");
   const sessionData = {
     username: u,
@@ -744,14 +1268,7 @@ function handleLogin(e) {
   };
   localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
   showMainApp(sessionData);
-}
-
-function handleLogout() {
-  localStorage.removeItem(SESSION_KEY);
-  currentSession = null;
-  document.getElementById("mainApp").classList.remove("active");
-  document.getElementById("authScreen").style.display = "flex";
-  document.getElementById("loginPass").value = "";
+  appendAuditLog("Masuk ke aplikasi");
 }
 
 // ---------- CYCLE & FORM UI ----------
@@ -795,6 +1312,7 @@ function onCycleChange() {
   if (isCloud && cycleRef) {
     cycleRef.set(startDay);
   }
+  appendAuditLog(`Mengubah siklus awal bulan menjadi Tanggal ${startDay}`);
   renderAll();
 }
 
@@ -841,6 +1359,7 @@ function undoLastAction() {
   transactions = prev.snapshot;
   resetForm();
   updateUndoUI("");
+  appendAuditLog(`Undo perubahan: ${prev.label}`);
   persistAll();
 }
 
@@ -867,7 +1386,56 @@ function initStorage() {
   try {
     dbRef = db.ref(DB_PATH);
     cycleRef = db.ref(CYCLE_PATH);
+    walletsRef = db.ref(WALLETS_PATH);
+    categoriesRef = db.ref(CATEGORIES_PATH);
+    budgetsRef = db.ref(BUDGETS_PATH);
+    auditRef = db.ref(AUDIT_PATH);
     isCloud = true;
+
+    walletsRef.on("value", (snap) => {
+      const val = snap.val();
+      if (val !== null) {
+        wallets = normalizeList(val, DEFAULT_WALLETS);
+      } else {
+        walletsRef.set(DEFAULT_WALLETS).catch(() => {});
+      }
+      localStorage.setItem(LOCAL_WALLETS_KEY, JSON.stringify(wallets));
+      syncSelectOptions();
+      renderAll();
+    });
+
+    categoriesRef.on("value", (snap) => {
+      const val = snap.val();
+      if (val !== null) {
+        categories = normalizeList(val, DEFAULT_CATEGORIES);
+      } else {
+        categoriesRef.set(DEFAULT_CATEGORIES).catch(() => {});
+      }
+      localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(categories));
+      syncSelectOptions();
+      renderAll();
+    });
+
+    budgetsRef.on("value", (snap) => {
+      const val = snap.val();
+      if (val && typeof val === "object") {
+        budgets = val;
+      } else {
+        budgetsRef.set({}).catch(() => {});
+      }
+      localStorage.setItem(LOCAL_BUDGETS_KEY, JSON.stringify(budgets));
+      renderManageLists();
+      renderAll();
+    });
+
+    auditRef.on("value", (snap) => {
+      const val = snap.val();
+      if (Array.isArray(val)) {
+        auditLogs = val;
+        localStorage.setItem(LOCAL_AUDIT_KEY, JSON.stringify(auditLogs));
+        renderAuditLogs();
+      }
+    });
 
     cycleRef.on("value", (snap) => {
       const val = snap.val();
@@ -899,6 +1467,10 @@ function handleSubmit(e) {
   const editId = document.getElementById("editId").value;
   const type = document.getElementById("txType").value;
   const amount = Number(document.getElementById("txAmount").value);
+  const nowIso = new Date().toISOString();
+  const actorName = (currentSession && currentSession.displayName) || document.getElementById("txBy").value;
+
+  const existing = editId ? transactions.find(t => t.id === editId) : null;
 
   let item = {
     id: editId || ("tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
@@ -906,7 +1478,10 @@ function handleSubmit(e) {
     type,
     by: document.getElementById("txBy").value,
     amount,
-    note: document.getElementById("txNote").value.trim()
+    note: document.getElementById("txNote").value.trim(),
+    createdAt: (existing && existing.createdAt) || nowIso,
+    updatedAt: nowIso,
+    lastActor: actorName
   };
 
   if (type === "transfer") {
@@ -928,12 +1503,14 @@ function handleSubmit(e) {
   if (editId) {
     pushUndoSnapshot(`Catatan "${item.category}" (${formatRp(item.amount)}) diubah`);
     transactions = transactions.map(t => t.id === editId ? item : t);
+    appendAuditLog(`Mengedit ${type === "transfer" ? `mutasi ${item.fromWallet} → ${item.toWallet}` : `transaksi "${item.category}"`} (${formatRp(item.amount)})`);
   } else {
     const labelDesc = type === "transfer"
       ? `Mutasi ${item.fromWallet} → ${item.toWallet} (${formatRp(item.amount)})`
       : `Transaksi "${item.category}" (${formatRp(item.amount)}) di ${item.wallet}`;
     pushUndoSnapshot(`${labelDesc} ditambahkan`);
     transactions.unshift(item);
+    appendAuditLog(`Menambah ${labelDesc}`);
   }
 
   resetForm();
@@ -949,11 +1526,19 @@ function startEdit(id) {
   onTypeChange();
 
   if (item.type === "transfer") {
-    document.getElementById("txFromWallet").value = item.fromWallet || item.wallet || "Bank Jago";
-    document.getElementById("txToWallet").value = item.toWallet || "Kas / Tunai";
+    const fw = item.fromWallet || item.wallet || wallets[0];
+    const tw = item.toWallet || wallets[1] || wallets[0];
+    if (fw && !wallets.includes(fw)) document.getElementById("txFromWallet").innerHTML += `<option value="${escapeHtml(fw)}">${escapeHtml(fw)}</option>`;
+    if (tw && !wallets.includes(tw)) document.getElementById("txToWallet").innerHTML += `<option value="${escapeHtml(tw)}">${escapeHtml(tw)}</option>`;
+    document.getElementById("txFromWallet").value = fw;
+    document.getElementById("txToWallet").value = tw;
   } else {
-    document.getElementById("txWallet").value = item.wallet || "Bank Jago";
-    document.getElementById("txCategory").value = item.category || "Lainnya";
+    const w = item.wallet || wallets[0];
+    const c = item.category || categories[0];
+    if (w && !wallets.includes(w)) document.getElementById("txWallet").innerHTML += `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`;
+    if (c && !categories.includes(c)) document.getElementById("txCategory").innerHTML += `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
+    document.getElementById("txWallet").value = w;
+    document.getElementById("txCategory").value = c;
   }
 
   document.getElementById("txBy").value = item.by || "Miftahul (Suami)";
@@ -970,6 +1555,7 @@ function deleteTx(id) {
   if (!target) return;
   pushUndoSnapshot(`Catatan "${target.category}" (${formatRp(target.amount)}) dihapus`);
   transactions = transactions.filter(t => t.id !== id);
+  appendAuditLog(`Menghapus catatan "${target.category}" (${formatRp(target.amount)})`);
   persistAll();
 }
 
@@ -988,15 +1574,19 @@ function toggleWalletFilter(walletName) {
   renderAll();
 }
 
-function getFilteredTransactions() {
+function getPeriodRangeActive() {
   const startDay = Number(document.getElementById("cycleStartDay").value) || 1;
   const monthVal = document.getElementById("monthFilter").value;
+  return monthVal ? getCycleRange(monthVal, startDay) : null;
+}
+
+function getFilteredTransactions() {
   const typeVal = document.getElementById("typeFilter").value;
   const userVal = document.getElementById("userFilter").value;
   const walletVal = document.getElementById("walletFilter").value;
+  const categoryVal = document.getElementById("categoryFilter").value;
   const keyword = (document.getElementById("searchFilter").value || "").trim().toLowerCase();
-
-  const range = monthVal ? getCycleRange(monthVal, startDay) : null;
+  const range = getPeriodRangeActive();
 
   return transactions
     .filter(t => {
@@ -1004,19 +1594,31 @@ function getFilteredTransactions() {
       const matchType = typeVal === "all" || t.type === typeVal;
       const matchUser = userVal === "all" || t.by === userVal;
       const involvesWallet = walletVal === "all"
-        || (t.wallet || "Bank Jago") === walletVal
+        || (t.wallet || "") === walletVal
         || (t.type === "transfer" && (t.fromWallet === walletVal || t.toWallet === walletVal));
+      const matchCategory = categoryVal === "all" || (t.type !== "transfer" && (t.category || "") === categoryVal);
       const hay = `${t.category || ""} ${t.note || ""} ${t.wallet || ""} ${t.fromWallet || ""} ${t.toWallet || ""} ${t.by || ""}`.toLowerCase();
       const matchSearch = !keyword || hay.includes(keyword);
-      return matchPeriod && matchType && matchUser && involvesWallet && matchSearch;
+      return matchPeriod && matchType && matchUser && involvesWallet && matchCategory && matchSearch;
     })
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 }
 
 function renderWallets(selectedWallet) {
+  const walletNamesSet = new Set(wallets);
+  transactions.forEach(t => {
+    if (t.type === "transfer") {
+      if (t.fromWallet) walletNamesSet.add(t.fromWallet);
+      if (t.toWallet) walletNamesSet.add(t.toWallet);
+    } else if (t.wallet) {
+      walletNamesSet.add(t.wallet);
+    }
+  });
+  const displayWallets = Array.from(walletNamesSet);
+
   const totals = {};
   const counts = {};
-  WALLETS.forEach(w => {
+  displayWallets.forEach(w => {
     totals[w] = 0;
     counts[w] = 0;
   });
@@ -1025,17 +1627,23 @@ function renderWallets(selectedWallet) {
   transactions.forEach(t => {
     const amt = Number(t.amount || 0);
     if (t.type === "transfer") {
-      const fromW = WALLETS.includes(t.fromWallet) ? t.fromWallet : "Bank Jago";
-      const toW = WALLETS.includes(t.toWallet) ? t.toWallet : "Kas / Tunai";
-      totals[fromW] -= amt;
-      totals[toW] += amt;
-      counts[fromW] += 1;
-      counts[toW] += 1;
+      const fromW = t.fromWallet || t.wallet || displayWallets[0];
+      const toW = t.toWallet || displayWallets[0];
+      if (fromW) {
+        totals[fromW] = (totals[fromW] || 0) - amt;
+        counts[fromW] = (counts[fromW] || 0) + 1;
+      }
+      if (toW) {
+        totals[toW] = (totals[toW] || 0) + amt;
+        counts[toW] = (counts[toW] || 0) + 1;
+      }
     } else {
-      const w = WALLETS.includes(t.wallet) ? t.wallet : "Bank Jago";
+      const w = t.wallet || displayWallets[0];
       const delta = t.type === "income" ? amt : -amt;
-      totals[w] += delta;
-      counts[w] += 1;
+      if (w) {
+        totals[w] = (totals[w] || 0) + delta;
+        counts[w] = (counts[w] || 0) + 1;
+      }
       allTimeNet += delta;
     }
   });
@@ -1045,11 +1653,11 @@ function renderWallets(selectedWallet) {
     selectedWallet === "all" ? "Menampilkan semua dompet" : `Filter aktif: ${selectedWallet}`;
 
   const grid = document.getElementById("walletGrid");
-  grid.innerHTML = WALLETS.map(w => {
+  grid.innerHTML = displayWallets.map(w => {
     const isSel = selectedWallet === w;
     return `
-      <div class="wallet-box ${isSel ? "selected" : ""}" onclick="toggleWalletFilter('${w.replace(/'/g, "\\'")}')">
-        <div class="wallet-name">${w}</div>
+      <div class="wallet-box ${isSel ? "selected" : ""}" onclick="toggleWalletFilter('${escapeJsArg(w)}')">
+        <div class="wallet-name">${escapeHtml(w)}</div>
         <div class="wallet-bal">${formatRp(totals[w])}</div>
         <div class="wallet-meta">${counts[w]} aktivitas ${isSel ? "• (Klik untuk reset)" : ""}</div>
       </div>
@@ -1057,13 +1665,92 @@ function renderWallets(selectedWallet) {
   }).join("");
 }
 
+function renderBudgets() {
+  const range = getPeriodRangeActive();
+  const periodExpenses = {};
+
+  transactions.forEach(t => {
+    if (t.type !== "expense") return;
+    if (range && (!t.date || t.date < range.start || t.date > range.end)) return;
+    const c = t.category || "Lainnya";
+    periodExpenses[c] = (periodExpenses[c] || 0) + Number(t.amount || 0);
+  });
+
+  const catSet = new Set([...categories, ...Object.keys(budgets || {}), ...Object.keys(periodExpenses)]);
+  const list = Array.from(catSet);
+
+  let warnCount = 0;
+  let overCount = 0;
+
+  const cardsHtml = list.map(cat => {
+    const spent = Number(periodExpenses[cat] || 0);
+    const limit = Number(budgets[cat] || 0);
+
+    let boxClass = "";
+    let tagClass = "tag-unset";
+    let tagText = "Tanpa Limit";
+    let pct = 0;
+    let barClass = "";
+
+    if (limit > 0) {
+      pct = (spent / limit) * 100;
+      if (pct > 100) {
+        boxClass = "alert-over";
+        tagClass = "tag-over";
+        tagText = `Lewat ${pct.toFixed(0)}%`;
+        barClass = "over";
+        overCount += 1;
+      } else if (pct >= 80) {
+        boxClass = "alert-warn";
+        tagClass = "tag-warn";
+        tagText = `Waspada ${pct.toFixed(0)}%`;
+        barClass = "warn";
+        warnCount += 1;
+      } else {
+        tagClass = "tag-ok";
+        tagText = `Aman ${pct.toFixed(0)}%`;
+      }
+    }
+
+    const widthPct = limit > 0 ? Math.min(100, pct) : (spent > 0 ? 100 : 0);
+
+    return `
+      <div class="budget-item ${boxClass}">
+        <div class="budget-top">
+          <span>${escapeHtml(cat)}</span>
+          <span class="budget-tag ${tagClass}">${tagText}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${barClass}" style="width:${widthPct}%"></div>
+        </div>
+        <div class="budget-numbers">
+          <span>Terpakai: <strong>${formatRp(spent)}</strong></span>
+          <span>${limit > 0 ? `Limit: ${formatRp(limit)}` : "Limit belum diset"}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const summaryEl = document.getElementById("budgetAlertSummary");
+  if (overCount > 0 || warnCount > 0) {
+    const parts = [];
+    if (overCount > 0) parts.push(`${overCount} kategori melewati batas`);
+    if (warnCount > 0) parts.push(`${warnCount} kategori mendekati batas (≥80%)`);
+    summaryEl.textContent = `Peringatan: ${parts.join(" • ")}`;
+  } else {
+    summaryEl.textContent = "Semua kategori dengan limit dalam kondisi aman";
+  }
+
+  document.getElementById("budgetGrid").innerHTML = cardsHtml || '<div class="empty-state">Belum ada kategori.</div>';
+}
+
 function renderAll() {
   const startDay = Number(document.getElementById("cycleStartDay").value) || 1;
   const monthVal = document.getElementById("monthFilter").value;
-  const walletVal = document.getElementById("walletFilter").value;
+  const walletVal = document.getElementById("walletFilter").value || "all";
+  const range = getPeriodRangeActive();
 
-  if (monthVal) {
-    const range = getCycleRange(monthVal, startDay);
+  if (monthVal && range) {
     document.getElementById("periodRangeLabel").textContent =
       `Rentang: ${formatIDDate(range.start)} – ${formatIDDate(range.end)} (Mulai Tgl ${startDay})`;
   } else {
@@ -1071,6 +1758,7 @@ function renderAll() {
   }
 
   renderWallets(walletVal);
+  renderBudgets();
 
   const filtered = getFilteredTransactions();
 
@@ -1098,25 +1786,29 @@ function renderAll() {
     const badgeClass = isTransfer ? "transfer" : (t.type === "income" ? "income" : "expense");
     const badgeLabel = isTransfer ? "Mutasi Dompet" : (t.type === "income" ? "Pemasukan" : "Pengeluaran");
     const walletBadgeText = isTransfer
-      ? `${t.fromWallet || "Bank Jago"} → ${t.toWallet || "Kas / Tunai"}`
-      : (t.wallet || "Bank Jago");
+      ? `${t.fromWallet || "-"} → ${t.toWallet || "-"}`
+      : (t.wallet || "-");
     const amountPrefix = isTransfer ? "⇄ " : (t.type === "income" ? "+ " : "- ");
+
+    const timeInfo = t.updatedAt
+      ? ` • Update: ${formatTimestampID(t.updatedAt)}${t.lastActor ? ` (${escapeHtml(t.lastActor)})` : ""}`
+      : "";
 
     return `
       <div class="tx-item">
         <div class="tx-main">
           <div class="tx-title">
             <span class="badge ${badgeClass}">${badgeLabel}</span>
-            <span class="badge wallet">${walletBadgeText}</span>
-            ${!isTransfer ? `<span>${t.category}</span>` : ""}
-            ${t.note ? `<span style="font-weight:500;color:#334155;">— ${t.note}</span>` : ""}
+            <span class="badge wallet">${escapeHtml(walletBadgeText)}</span>
+            ${!isTransfer ? `<span>${escapeHtml(t.category || "Lainnya")}</span>` : ""}
+            ${t.note ? `<span style="font-weight:500;color:#334155;">— ${escapeHtml(t.note)}</span>` : ""}
           </div>
-          <div class="tx-meta">${t.date} • Oleh: <strong>${t.by || "-"}</strong></div>
+          <div class="tx-meta">${escapeHtml(t.date || "")} • Oleh: <strong>${escapeHtml(t.by || "-")}</strong>${timeInfo}</div>
         </div>
         <div class="tx-right">
           <span class="tx-amount ${badgeClass}">${amountPrefix}${formatRp(t.amount)}</span>
-          <button class="edit-btn" onclick="startEdit('${t.id}')">Edit</button>
-          <button class="del-btn" onclick="deleteTx('${t.id}')">Hapus</button>
+          <button class="edit-btn" onclick="startEdit('${escapeJsArg(t.id)}')">Edit</button>
+          <button class="del-btn" onclick="deleteTx('${escapeJsArg(t.id)}')">Hapus</button>
         </div>
       </div>
     `;
@@ -1125,7 +1817,7 @@ function renderAll() {
 
 function exportCSV() {
   const rows = getFilteredTransactions();
-  const header = ["Tanggal", "Jenis", "Dompet / Mutasi", "Suami/Istri", "Kategori", "Nominal", "Keterangan"];
+  const header = ["Tanggal", "Jenis", "Dompet / Mutasi", "Suami/Istri", "Kategori", "Nominal", "Keterangan", "Terakhir Diupdate", "Diupdate Oleh"];
   const lines = [header.join(",")];
 
   rows.forEach(r => {
@@ -1139,7 +1831,9 @@ function exportCSV() {
       r.by || "",
       r.category || "",
       Number(r.amount || 0),
-      `"${String(r.note || "").replace(/"/g, '""')}"`
+      `"${String(r.note || "").replace(/"/g, '""')}"`,
+      r.updatedAt ? formatTimestampID(r.updatedAt) : "",
+      `"${String(r.lastActor || "").replace(/"/g, '""')}"`
     ];
     lines.push(vals.join(","));
   });
@@ -1155,6 +1849,7 @@ function exportCSV() {
 }
 
 initAccountsListener();
+checkLoginLockUI();
 
 const savedSession = localStorage.getItem(SESSION_KEY);
 if (savedSession) {
