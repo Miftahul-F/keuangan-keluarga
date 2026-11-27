@@ -3,19 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Keuangan Keluarga — Miftahul &amp; Nayundha</title>
+<title>Keuangan Keluarga Pro — miftah &amp; rani</title>
 <style>
   :root {
-    --bg: #f1f5f9;
+    --bg: #eef2f6;
     --surface: #ffffff;
+    --surface-2: #f8fafc;
     --border: #cbd5e1;
     --text: #0f172a;
     --muted: #64748b;
-    --primary: #2563eb;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
     --income: #15803d;
     --income-bg: #dcfce7;
     --expense: #b91c1c;
     --expense-bg: #fee2e2;
+    --warn-bg: #fef9c3;
+    --warn-border: #eab308;
+    --warn-text: #854d0e;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,18 +31,53 @@
     padding: 16px;
     line-height: 1.45;
   }
-  .container {
-    max-width: 980px;
-    margin: 0 auto;
+
+  /* Login Gate */
+  .auth-wrapper {
+    min-height: 85vh;
     display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+  }
+  .auth-card h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .auth-stack { display: flex; flex-direction: column; gap: 12px; }
+  .auth-error {
+    background: var(--expense-bg);
+    color: var(--expense);
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: none;
+  }
+  .auth-error.show { display: block; }
+
+  /* Main App */
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: none;
     flex-direction: column;
     gap: 16px;
   }
+  .container.active { display: flex; }
 
   .topbar {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 14px 18px;
     display: flex;
     flex-wrap: wrap;
@@ -45,14 +85,14 @@
     align-items: center;
     gap: 12px;
   }
-  .topbar h1 { font-size: 18px; font-weight: 700; }
+  .topbar h1 { font-size: 18px; font-weight: 800; }
   .status-line {
     font-size: 12.5px;
     color: var(--muted);
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 2px;
+    margin-top: 3px;
     flex-wrap: wrap;
   }
   .dot {
@@ -80,38 +120,71 @@
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 16px;
   }
   .card .label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
   .card .amount { font-size: 21px; font-weight: 800; margin-top: 6px; }
+  .card .subnote { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
   .amount.inc { color: var(--income); }
   .amount.exp { color: var(--expense); }
   .amount.bal { color: var(--primary); }
 
-  .form-card h2, .list-card h2 {
-    font-size: 15px;
-    font-weight: 700;
-    margin-bottom: 12px;
-  }
-  .list-header {
+  /* Wallets Section */
+  .section-title-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
     margin-bottom: 12px;
   }
-  .list-header h2 { margin-bottom: 0; }
-  .period-range {
-    font-size: 12.5px;
-    color: var(--muted);
+  .section-title-row h2, .form-card h2 {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .wallet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+  }
+  .wallet-box {
+    background: var(--surface-2);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .wallet-box:hover { border-color: var(--primary); }
+  .wallet-box.selected {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+  .wallet-name { font-size: 12.5px; font-weight: 700; color: #334155; }
+  .wallet-bal { font-size: 16px; font-weight: 800; margin-top: 4px; color: var(--text); }
+  .wallet-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .undo-bar {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
     font-weight: 600;
   }
+  .undo-bar.show { display: flex; }
 
+  .form-card h2 { margin-bottom: 12px; }
   .form-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     gap: 10px;
   }
   .field { display: flex; flex-direction: column; gap: 4px; }
@@ -145,12 +218,20 @@
     cursor: pointer;
   }
   button:hover { background: #f8fafc; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
   button.primary {
     background: var(--primary);
     color: #fff;
     border-color: var(--primary);
   }
-  button.primary:hover { background: #1d4ed8; }
+  button.primary:hover { background: var(--primary-hover); }
+  button.undo-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    background: #ffffff;
+    color: var(--warn-text);
+    border-color: var(--warn-border);
+  }
   button.del-btn {
     padding: 5px 10px;
     font-size: 12px;
@@ -161,6 +242,23 @@
   button.edit-btn {
     padding: 5px 10px;
     font-size: 12px;
+  }
+  button.logout-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .period-range {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
   }
 
   .tx-list { display: flex; flex-direction: column; gap: 8px; }
@@ -173,10 +271,17 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    background: #f8fafc;
+    background: var(--surface-2);
   }
   .tx-main { display: flex; flex-direction: column; gap: 3px; }
-  .tx-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tx-title {
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .badge {
     font-size: 11px;
     padding: 2px 8px;
@@ -185,8 +290,9 @@
   }
   .badge.income { background: var(--income-bg); color: var(--income); }
   .badge.expense { background: var(--expense-bg); color: var(--expense); }
+  .badge.wallet { background: #e0e7ff; color: #1e3a8a; }
   .tx-meta { font-size: 12px; color: var(--muted); }
-  .tx-right { display: flex; align-items: center; gap: 8px; }
+  .tx-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .tx-amount { font-weight: 800; font-size: 14.5px; }
   .tx-amount.income { color: var(--income); }
   .tx-amount.expense { color: var(--expense); }
@@ -201,13 +307,35 @@
 </head>
 <body>
 
-<div class="container">
+<!-- LAYAR LOGIN USERNAME & PASSWORD (TANPA EMAIL) -->
+<div class="auth-wrapper" id="authScreen">
+  <div class="auth-card">
+    <h1>Masuk Keuangan Keluarga</h1>
+    <p>Khusus akses miftah &amp; rani. Masukkan username dan password keluarga.</p>
+    <form class="auth-stack" onsubmit="handleLogin(event)">
+      <div class="field">
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" placeholder="contoh: miftah atau rani" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" placeholder="Masukkan password" autocomplete="current-password" required>
+      </div>
+      <div class="auth-error" id="authError">Username atau password salah.</div>
+      <button type="submit" class="primary">Masuk ke Aplikasi</button>
+    </form>
+  </div>
+</div>
+
+<!-- APLIKASI UTAMA -->
+<div class="container" id="mainApp">
   <div class="topbar">
     <div>
-      <h1>Keuangan Keluarga — Miftahul &amp; Nayundha</h1>
+      <h1>Keuangan Keluarga — miftah &amp; rani</h1>
       <div class="status-line">
         <span class="dot" id="statusDot"></span>
         <span id="statusText">Menyiapkan koneksi...</span>
+        <span id="loggedUserBadge"></span>
       </div>
     </div>
     <div class="filter-bar">
@@ -218,29 +346,51 @@
       </select>
       <label for="monthFilter" style="font-size:12.5px;font-weight:600;color:var(--muted);">Periode:</label>
       <input type="month" id="monthFilter" onchange="renderAll()">
-      <select id="userFilter" onchange="renderAll()">
-        <option value="all">Semua (Miftahul &amp; Nayundha)</option>
-        <option value="Miftahul">Hanya Miftahul</option>
-        <option value="Nayundha">Hanya Nayundha</option>
-      </select>
+      <button type="button" onclick="exportCSV()">Export CSV</button>
+      <button type="button" class="logout-btn" onclick="handleLogout()">Keluar</button>
     </div>
   </div>
 
+  <!-- RINGKASAN PERIODE & SALDO KESELURUHAN -->
   <div class="summary-grid">
     <div class="card">
-      <div class="label">Total Pemasukan</div>
+      <div class="label">Pemasukan (Periode Ini)</div>
       <div class="amount inc" id="totalIncome">Rp 0</div>
+      <div class="subnote" id="incomeSub">Berdasarkan filter aktif</div>
     </div>
     <div class="card">
-      <div class="label">Total Pengeluaran</div>
+      <div class="label">Pengeluaran (Periode Ini)</div>
       <div class="amount exp" id="totalExpense">Rp 0</div>
+      <div class="subnote" id="expenseSub">Berdasarkan filter aktif</div>
     </div>
     <div class="card">
-      <div class="label">Selisih / Sisa Periode Ini</div>
-      <div class="amount bal" id="totalBalance">Rp 0</div>
+      <div class="label">Selisih Periode Ini</div>
+      <div class="amount bal" id="periodBalance">Rp 0</div>
+      <div class="subnote">Pemasukan − Pengeluaran periode terpilih</div>
+    </div>
+    <div class="card">
+      <div class="label">Total Saldo Semua Dompet</div>
+      <div class="amount bal" id="allTimeBalance">Rp 0</div>
+      <div class="subnote">Akumulasi seluruh transaksi tercatat</div>
     </div>
   </div>
 
+  <!-- SALDO PER DOMPET -->
+  <div class="card">
+    <div class="section-title-row">
+      <h2>Saldo per Dompet (Klik untuk Filter)</h2>
+      <span class="period-range" id="walletFilterHint">Menampilkan semua dompet</span>
+    </div>
+    <div class="wallet-grid" id="walletGrid"></div>
+  </div>
+
+  <!-- BANNER UNDO -->
+  <div class="undo-bar" id="undoBanner">
+    <span id="undoMessage">Perubahan tercatat.</span>
+    <button type="button" class="undo-btn" onclick="undoLastAction()">↩ Undo Perubahan</button>
+  </div>
+
+  <!-- FORM INPUT / EDIT TRANSAKSI -->
   <div class="card form-card">
     <h2 id="formHeading">Tambah Catatan Transaksi</h2>
     <form id="txForm" onsubmit="handleSubmit(event)">
@@ -255,6 +405,23 @@
           <select id="txType" required>
             <option value="expense">Pengeluaran</option>
             <option value="income">Pemasukan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="txWallet">Dompet / Akun</label>
+          <select id="txWallet" required>
+            <option value="Bank Jago">Bank Jago</option>
+            <option value="BNI">BNI</option>
+            <option value="GoPay / E-Wallet">GoPay / E-Wallet</option>
+            <option value="Kas / Tunai">Kas / Tunai</option>
+            <option value="Tabungan / Investasi">Tabungan / Investasi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="txBy">Suami / Istri</label>
+          <select id="txBy" required>
+            <option value="miftah (Suami)">miftah (Suami)</option>
+            <option value="rani (Istri)">rani (Istri)</option>
           </select>
         </div>
         <div class="field">
@@ -275,15 +442,8 @@
           <input type="number" id="txAmount" min="1" step="1" placeholder="contoh: 50000" required>
         </div>
         <div class="field">
-          <label for="txBy">Dicatat Oleh</label>
-          <select id="txBy">
-            <option value="Miftahul">Miftahul</option>
-            <option value="Nayundha">Nayundha</option>
-          </select>
-        </div>
-        <div class="field">
           <label for="txNote">Keterangan</label>
-          <input type="text" id="txNote" placeholder="contoh: Belanja bulanan / Galon / Makan">
+          <input type="text" id="txNote" placeholder="contoh: Belanja / Galon / Makan">
         </div>
       </div>
       <div class="form-actions">
@@ -293,11 +453,33 @@
     </form>
   </div>
 
-  <div class="card list-card">
-    <div class="list-header">
+  <!-- DAFTAR TRANSAKSI & FILTER LANJUTAN -->
+  <div class="card">
+    <div class="section-title-row">
       <h2>Riwayat Transaksi</h2>
-      <span class="period-range" id="periodRangeLabel"></span>
+      <div class="filter-bar">
+        <span class="period-range" id="periodRangeLabel"></span>
+        <button type="button" class="undo-btn" id="headerUndoBtn" onclick="undoLastAction()" disabled>↩ Undo</button>
+      </div>
     </div>
+
+    <div class="list-toolbar">
+      <select id="userFilter" onchange="renderAll()" style="max-width:210px;">
+        <option value="all">Semua (Suami &amp; Istri)</option>
+        <option value="miftah (Suami)">miftah (Suami)</option>
+        <option value="rani (Istri)">rani (Istri)</option>
+      </select>
+      <select id="walletFilter" onchange="renderAll()" style="max-width:210px;">
+        <option value="all">Semua Dompet</option>
+        <option value="Bank Jago">Bank Jago</option>
+        <option value="BNI">BNI</option>
+        <option value="GoPay / E-Wallet">GoPay / E-Wallet</option>
+        <option value="Kas / Tunai">Kas / Tunai</option>
+        <option value="Tabungan / Investasi">Tabungan / Investasi</option>
+      </select>
+      <input type="text" id="searchFilter" oninput="renderAll()" placeholder="Cari keterangan / kategori..." style="max-width:240px;">
+    </div>
+
     <div class="tx-list" id="txList"></div>
   </div>
 </div>
@@ -305,6 +487,34 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+/**
+ * ============================================================================
+ * KONFIGURASI LOGIN USERNAME & PASSWORD (TANPA EMAIL)
+ * Ganti password di bawah ini dengan password rahasia keluarga Anda!
+ * Anda bisa membuat password berbeda untuk miftah dan rani, atau sama.
+ * ============================================================================
+ */
+const FAMILY_ACCOUNTS = {
+  "miftah": {
+    displayName: "Miftah (Suami)",
+    defaultRole: "Miftah (Suami)",
+    passwordPlain: "KeluargaMN2026!"
+  },
+  "rani": {
+    displayName: "Rani (Istri)",
+    defaultRole: "Rani (Istri)",
+    passwordPlain: "KeluargaMN2026!"
+  }
+};
+
+const WALLETS = [
+  "Bank Jago",
+  "BNI",
+  "GoPay / E-Wallet",
+  "Kas / Tunai",
+  "Tabungan / Investasi"
+];
+
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyB6wBSY7nNlafEht6BWczm9GBqUwB-YOUY",
   authDomain: "silsilah-bani-soewondo.firebaseapp.com",
@@ -315,15 +525,18 @@ const FIREBASE_CONFIG = {
   appId: "1:871747387729:web:66e0a32960d59dc253d370"
 };
 
-const DB_PATH = "keuangan_keluarga_miftahul_nayundha/transactions";
-const CYCLE_PATH = "keuangan_keluarga_miftahul_nayundha/cycleStartDay";
-const LOCAL_KEY = "keuangan_keluarga_local_v1";
+const DB_PATH = "keuangan_keluarga_miftah_rani/transactions";
+const CYCLE_PATH = "keuangan_keluarga_miftah_rani/cycleStartDay";
+const LOCAL_KEY = "keuangan_keluarga_pro_local_v1";
 const LOCAL_CYCLE_KEY = "keuangan_keluarga_cycle_day";
+const SESSION_KEY = "keuangan_keluarga_auth_v1";
 
 let transactions = [];
+let undoStack = [];
 let dbRef = null;
 let cycleRef = null;
 let isCloud = false;
+let currentSession = null;
 
 function formatRp(num) {
   return "Rp " + Number(num || 0).toLocaleString("id-ID");
@@ -343,27 +556,69 @@ function formatYMD(dateObj) {
 }
 
 function formatIDDate(ymd) {
+  if (!ymd) return "-";
   const [y, m, d] = ymd.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
   return dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 }
 
-// Menghitung tanggal mulai dan akhir untuk periode YYYY-MM berdasarkan awal bulan (1 atau 26)
+// ---------- LOGIN HANDLER ----------
+function showMainApp(sessionData) {
+  currentSession = sessionData;
+  document.getElementById("authScreen").style.display = "none";
+  document.getElementById("mainApp").classList.add("active");
+  document.getElementById("loggedUserBadge").textContent = `• Login: ${sessionData.displayName}`;
+  if (sessionData.defaultRole) {
+    document.getElementById("txBy").value = sessionData.defaultRole;
+  }
+  initDefaultDates();
+  initStorage();
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById("loginUser").value.trim().toLowerCase();
+  const p = document.getElementById("loginPass").value;
+  const errEl = document.getElementById("authError");
+
+  const account = FAMILY_ACCOUNTS[u];
+  if (!account || account.passwordPlain !== p) {
+    errEl.classList.add("show");
+    return;
+  }
+
+  errEl.classList.remove("show");
+  const sessionData = {
+    username: u,
+    displayName: account.displayName,
+    defaultRole: account.defaultRole,
+    loginAt: Date.now()
+  };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+  showMainApp(sessionData);
+}
+
+function handleLogout() {
+  localStorage.removeItem(SESSION_KEY);
+  currentSession = null;
+  document.getElementById("mainApp").classList.remove("active");
+  document.getElementById("authScreen").style.display = "flex";
+  document.getElementById("loginPass").value = "";
+}
+
+// ---------- CYCLE & DATE HELPERS ----------
 function getCycleRange(yearMonth, startDay) {
   const [year, month] = yearMonth.split("-").map(Number);
   if (Number(startDay) === 26) {
-    // Mulai tanggal 26 bulan sebelumnya s/d tanggal 25 bulan terpilih
     const startDate = new Date(year, month - 2, 26);
     const endDate = new Date(year, month - 1, 25);
     return { start: formatYMD(startDate), end: formatYMD(endDate) };
   }
-  // Default: tanggal 1 s/d akhir bulan terpilih
   const startDate = new Date(year, month - 1, 1);
   const endDate = new Date(year, month, 0);
   return { start: formatYMD(startDate), end: formatYMD(endDate) };
 }
 
-// Menentukan label periode YYYY-MM yang memuat tanggal tertentu
 function getDefaultPeriodForDate(dateObj, startDay) {
   let y = dateObj.getFullYear();
   let m = dateObj.getMonth() + 1;
@@ -394,15 +649,49 @@ function initDefaultDates() {
   document.getElementById("monthFilter").value = getDefaultPeriodForDate(now, savedDay);
 }
 
+// ---------- STORAGE & UNDO ----------
 function saveLocalFallback() {
   localStorage.setItem(LOCAL_KEY, JSON.stringify(transactions));
+}
+
+function pushUndoSnapshot(label) {
+  undoStack.push({
+    label,
+    snapshot: JSON.parse(JSON.stringify(transactions))
+  });
+  if (undoStack.length > 25) undoStack.shift();
+  updateUndoUI(label);
+}
+
+function updateUndoUI(label = "") {
+  const banner = document.getElementById("undoBanner");
+  const headerBtn = document.getElementById("headerUndoBtn");
+  if (undoStack.length > 0) {
+    headerBtn.disabled = false;
+    if (label) {
+      document.getElementById("undoMessage").textContent = `${label} — bisa dibatalkan.`;
+      banner.classList.add("show");
+    }
+  } else {
+    headerBtn.disabled = true;
+    banner.classList.remove("show");
+  }
+}
+
+function undoLastAction() {
+  if (undoStack.length === 0) return;
+  const prev = undoStack.pop();
+  transactions = prev.snapshot;
+  resetForm();
+  updateUndoUI("");
+  persistAll();
 }
 
 function persistAll() {
   if (isCloud && dbRef) {
     setStatus("online", "Menyimpan ke Cloud...");
     dbRef.set(transactions)
-      .then(() => setStatus("online", "Terhubung ke Cloud • Sinkron di 2 HP"))
+      .then(() => setStatus("online", "Terhubung ke Cloud • Sinkron 2 HP"))
       .catch((err) => setStatus("demo", "Gagal simpan Cloud: " + err.message));
   } else {
     saveLocalFallback();
@@ -413,7 +702,7 @@ function persistAll() {
 function initStorage() {
   if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("ISI_")) {
     transactions = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
-    setStatus("demo", "Mode lokal HP ini");
+    setStatus("demo", "Mode lokal perangkat ini");
     renderAll();
     return;
   }
@@ -440,7 +729,7 @@ function initStorage() {
     dbRef.on("value", (snap) => {
       const val = snap.val();
       transactions = Array.isArray(val) ? val : (val ? Object.values(val) : []);
-      setStatus("online", "Terhubung ke Cloud • Sinkron di 2 HP");
+      setStatus("online", "Terhubung ke Cloud • Sinkron 2 HP");
       renderAll();
     }, (err) => {
       setStatus("demo", "Error koneksi Cloud: " + err.message);
@@ -451,6 +740,7 @@ function initStorage() {
   }
 }
 
+// ---------- CRUD TRANSAKSI ----------
 function handleSubmit(e) {
   e.preventDefault();
   const editId = document.getElementById("editId").value;
@@ -458,15 +748,18 @@ function handleSubmit(e) {
     id: editId || ("tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
     date: document.getElementById("txDate").value,
     type: document.getElementById("txType").value,
+    wallet: document.getElementById("txWallet").value,
+    by: document.getElementById("txBy").value,
     category: document.getElementById("txCategory").value,
     amount: Number(document.getElementById("txAmount").value),
-    by: document.getElementById("txBy").value,
     note: document.getElementById("txNote").value.trim()
   };
 
   if (editId) {
+    pushUndoSnapshot(`Transaksi "${item.category}" (${formatRp(item.amount)}) diubah`);
     transactions = transactions.map(t => t.id === editId ? item : t);
   } else {
+    pushUndoSnapshot(`Transaksi "${item.category}" (${formatRp(item.amount)}) di ${item.wallet} ditambahkan`);
     transactions.unshift(item);
   }
 
@@ -480,9 +773,10 @@ function startEdit(id) {
   document.getElementById("editId").value = item.id;
   document.getElementById("txDate").value = item.date;
   document.getElementById("txType").value = item.type;
+  document.getElementById("txWallet").value = item.wallet || "Bank Jago";
+  document.getElementById("txBy").value = item.by || "miftah (Suami)";
   document.getElementById("txCategory").value = item.category;
   document.getElementById("txAmount").value = item.amount;
-  document.getElementById("txBy").value = item.by || "Miftahul";
   document.getElementById("txNote").value = item.note || "";
   document.getElementById("formHeading").textContent = "Edit Catatan Transaksi";
   document.getElementById("submitBtn").textContent = "Update Transaksi";
@@ -491,7 +785,9 @@ function startEdit(id) {
 }
 
 function deleteTx(id) {
-  if (!confirm("Hapus transaksi ini?")) return;
+  const target = transactions.find(t => t.id === id);
+  if (!target) return;
+  pushUndoSnapshot(`Transaksi "${target.category}" (${formatRp(target.amount)}) dihapus`);
   transactions = transactions.filter(t => t.id !== id);
   persistAll();
 }
@@ -505,27 +801,84 @@ function resetForm() {
   document.getElementById("cancelEditBtn").style.display = "none";
 }
 
-function renderAll() {
+function toggleWalletFilter(walletName) {
+  const sel = document.getElementById("walletFilter");
+  sel.value = sel.value === walletName ? "all" : walletName;
+  renderAll();
+}
+
+function getFilteredTransactions() {
   const startDay = Number(document.getElementById("cycleStartDay").value) || 1;
   const monthVal = document.getElementById("monthFilter").value;
   const userVal = document.getElementById("userFilter").value;
+  const walletVal = document.getElementById("walletFilter").value;
+  const keyword = (document.getElementById("searchFilter").value || "").trim().toLowerCase();
 
-  let range = null;
+  const range = monthVal ? getCycleRange(monthVal, startDay) : null;
+
+  return transactions
+    .filter(t => {
+      const matchPeriod = !range || (t.date && t.date >= range.start && t.date <= range.end);
+      const matchUser = userVal === "all" || t.by === userVal;
+      const matchWallet = walletVal === "all" || (t.wallet || "Bank Jago") === walletVal;
+      const hay = `${t.category || ""} ${t.note || ""} ${t.wallet || ""} ${t.by || ""}`.toLowerCase();
+      const matchSearch = !keyword || hay.includes(keyword);
+      return matchPeriod && matchUser && matchWallet && matchSearch;
+    })
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+}
+
+function renderWallets(selectedWallet) {
+  const totals = {};
+  const counts = {};
+  WALLETS.forEach(w => {
+    totals[w] = 0;
+    counts[w] = 0;
+  });
+
+  let allTimeNet = 0;
+  transactions.forEach(t => {
+    const w = WALLETS.includes(t.wallet) ? t.wallet : "Bank Jago";
+    const amt = Number(t.amount || 0);
+    const delta = t.type === "income" ? amt : -amt;
+    totals[w] += delta;
+    counts[w] += 1;
+    allTimeNet += delta;
+  });
+
+  document.getElementById("allTimeBalance").textContent = formatRp(allTimeNet);
+  document.getElementById("walletFilterHint").textContent =
+    selectedWallet === "all" ? "Menampilkan semua dompet" : `Filter aktif: ${selectedWallet}`;
+
+  const grid = document.getElementById("walletGrid");
+  grid.innerHTML = WALLETS.map(w => {
+    const isSel = selectedWallet === w;
+    return `
+      <div class="wallet-box ${isSel ? "selected" : ""}" onclick="toggleWalletFilter('${w.replace(/'/g, "\\'")}')">
+        <div class="wallet-name">${w}</div>
+        <div class="wallet-bal">${formatRp(totals[w])}</div>
+        <div class="wallet-meta">${counts[w]} transaksi ${isSel ? "• (Klik untuk reset)" : ""}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAll() {
+  const startDay = Number(document.getElementById("cycleStartDay").value) || 1;
+  const monthVal = document.getElementById("monthFilter").value;
+  const walletVal = document.getElementById("walletFilter").value;
+
   if (monthVal) {
-    range = getCycleRange(monthVal, startDay);
+    const range = getCycleRange(monthVal, startDay);
     document.getElementById("periodRangeLabel").textContent =
       `Rentang: ${formatIDDate(range.start)} – ${formatIDDate(range.end)} (Mulai Tgl ${startDay})`;
   } else {
     document.getElementById("periodRangeLabel").textContent = "Semua periode";
   }
 
-  const filtered = transactions
-    .filter(t => {
-      const matchPeriod = !range || (t.date && t.date >= range.start && t.date <= range.end);
-      const matchUser = userVal === "all" || t.by === userVal;
-      return matchPeriod && matchUser;
-    })
-    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  renderWallets(walletVal);
+
+  const filtered = getFilteredTransactions();
 
   let income = 0;
   let expense = 0;
@@ -536,7 +889,9 @@ function renderAll() {
 
   document.getElementById("totalIncome").textContent = formatRp(income);
   document.getElementById("totalExpense").textContent = formatRp(expense);
-  document.getElementById("totalBalance").textContent = formatRp(income - expense);
+  document.getElementById("periodBalance").textContent = formatRp(income - expense);
+  document.getElementById("incomeSub").textContent = `${filtered.filter(x => x.type === "income").length} catatan pemasukan`;
+  document.getElementById("expenseSub").textContent = `${filtered.filter(x => x.type === "expense").length} catatan pengeluaran`;
 
   const listEl = document.getElementById("txList");
   if (filtered.length === 0) {
@@ -549,6 +904,7 @@ function renderAll() {
       <div class="tx-main">
         <div class="tx-title">
           <span class="badge ${t.type}">${t.type === "income" ? "Pemasukan" : "Pengeluaran"}</span>
+          <span class="badge wallet">${t.wallet || "Bank Jago"}</span>
           <span>${t.category}</span>
           ${t.note ? `<span style="font-weight:500;color:#334155;">— ${t.note}</span>` : ""}
         </div>
@@ -563,8 +919,44 @@ function renderAll() {
   `).join("");
 }
 
-initDefaultDates();
-initStorage();
+function exportCSV() {
+  const rows = getFilteredTransactions();
+  const header = ["Tanggal", "Jenis", "Dompet", "Suami/Istri", "Kategori", "Nominal", "Keterangan"];
+  const lines = [header.join(",")];
+
+  rows.forEach(r => {
+    const vals = [
+      r.date || "",
+      r.type === "income" ? "Pemasukan" : "Pengeluaran",
+      r.wallet || "",
+      r.by || "",
+      r.category || "",
+      Number(r.amount || 0),
+      `"${String(r.note || "").replace(/"/g, '""')}"`
+    ];
+    lines.push(vals.join(","));
+  });
+
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  const period = document.getElementById("monthFilter").value || "semua";
+  a.download = `keuangan_keluarga_${period}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Cek sesi login tersimpan di browser
+const savedSession = localStorage.getItem(SESSION_KEY);
+if (savedSession) {
+  try {
+    const parsed = JSON.parse(savedSession);
+    if (parsed && parsed.username && FAMILY_ACCOUNTS[parsed.username]) {
+      showMainApp(parsed);
+    }
+  } catch (_) {}
+}
 </script>
 </body>
 </html>
